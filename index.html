@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Demo - Token Authentication</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .login-form { max-width: 300px; margin: 0 auto; }
+        input { width: 100%; padding: 8px; margin: 5px 0; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <div class="login-form">
+        <h2>Login (Try: student1/password123)</h2>
+        <form action="login.php" method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        
+        <h3>AJAX Login Demo</h3>
+        <div id="ajaxLogin">
+            <input type="text" id="ajaxUsername" placeholder="Username">
+            <input type="password" id="ajaxPassword" placeholder="Password">
+            <button onclick="ajaxLogin()">Login with AJAX</button>
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+    function ajaxLogin() {
+        const username = document.getElementById('ajaxUsername').value;
+        const password = document.getElementById('ajaxPassword').value;
+        
+        fetch('login.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: 'username=' + encodeURIComponent(username) + 
+                  '&password=' + encodeURIComponent(password)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Store token in localStorage for AJAX requests
+                localStorage.setItem('auth_token', data.token);
+                document.getElementById('result').innerHTML = 
+                    '<div style="color:green">Login successful! Token stored</div>';
+                console.log('Token:', data.token);
+            } else {
+                document.getElementById('result').innerHTML = 
+                    '<div style="color:red">' + data.message + '</div>';
+            }
+        });
+    }
+    </script>
+</body>
+</html>
